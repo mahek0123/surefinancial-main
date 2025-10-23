@@ -11,7 +11,7 @@ API_URL = "http://localhost:8000/api"
 # Page config
 st.set_page_config(
     page_title="Credit Card Statement Parser",
-    page_icon="💳",
+
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -22,7 +22,7 @@ st.markdown("""
     .main-header {
         font-size: 3rem;
         font-weight: bold;
-        color: #1f77b4;
+        color: #000000;
         text-align: center;
         margin-bottom: 2rem;
     }
@@ -31,7 +31,7 @@ st.markdown("""
         background-color: #d4edda;
         border: 1px solid #c3e6cb;
         border-radius: 0.5rem;
-        color: #155724;
+        color: #000000;
     }
     .error-box {
         padding: 1rem;
@@ -52,47 +52,75 @@ st.markdown("""
 
 def main():
     # Header
-    st.markdown('<h1 class="main-header">💳 Credit Card Statement Parser</h1>', unsafe_allow_html=True)
+    st.markdown(
+        '<h1 style="text-align:center; color:#000000;">Credit Card Statement Parser</h1>', 
+        unsafe_allow_html=True
+    )
     st.markdown("---")
     
     # Sidebar
     with st.sidebar:
-        st.image("https://img.icons8.com/fluency/96/000000/bank-card-back-side.png", width=80)
-        st.title("Navigation")
-        page = st.radio("Go to", ["📤 Upload Statement", "📊 Dashboard", "📈 Analytics", "ℹ️ About"])
+        # Card-style container
+        st.markdown(
+            """
+            <div style="
+                background-color:#f7f9fc;
+                padding:20px;
+                border-radius:12px;
+                box-shadow: 2px 2px 12px rgba(0,0,0,0.05);
+                text-align:center;
+            ">
+                <img src='https://img.icons8.com/fluency/96/000000/bank-card-back-side.png' width='80'/>
+                <h3 style='color:#1f77b4; margin-top:10px;'>Navigation</h3>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+        
+        # Navigation radio buttons
+        page = st.radio(
+            "",
+            ["📤 Upload Statement", "📊 Dashboard", "📈 Analytics"],
+            index=0
+        )
         
         st.markdown("---")
-        st.markdown("### Supported Banks")
-        st.markdown("✅ HDFC Bank")
-        st.markdown("✅ ICICI Bank")
-        st.markdown("✅ SBI Card")
-        st.markdown("✅ Axis Bank")
-        st.markdown("✅ American Express")
+        
+        # Supported banks with emojis/icons
+        with st.expander("🏦 Supported Banks", expanded=True):
+            st.markdown("""
+            <ul style="padding-left:10px; line-height:1.8; font-size:14px;">
+                <li>🏦 <b>HDFC Bank</b></li>
+                <li>🏦 <b>ICICI Bank</b></li>
+                <li>🏦 <b>SBI Card</b></li>
+                <li>🏦 <b>Axis Bank</b></li>
+                <li>🏦 <b>American Express</b></li>
+            </ul>
+            """, unsafe_allow_html=True)
+        
+        st.markdown("---")
+        
+        # Footer
+        st.markdown(
+            "<p style='font-size:12px; color:gray; text-align:center;'>© 2025 Your Company</p>", 
+            unsafe_allow_html=True
+        )
     
     # Main content
     if page == "📤 Upload Statement":
         upload_page()
     elif page == "📊 Dashboard":
         dashboard_page()
-    elif page == "📈 Analytics":
-        analytics_page()
     else:
-        about_page()
+        analytics_page()
+
 
 def upload_page():
-    st.header("📤 Upload Credit Card Statement")
+    st.header("Upload Credit Card Statement")
     
     col1, col2 = st.columns([2, 1])
     
     with col1:
-        st.markdown("""
-        **Instructions:**
-        1. Upload your credit card statement PDF
-        2. System will automatically detect the bank
-        3. View extracted information instantly
-        4. Download results as CSV
-        """)
-        
         uploaded_file = st.file_uploader(
             "Choose a PDF file",
             type=['pdf'],
@@ -111,26 +139,26 @@ def upload_page():
                             result = response.json()
                             data = result.get("data", {})
                             
-                            st.markdown('<div class="success-box">✅ Statement parsed successfully!</div>', unsafe_allow_html=True)
-                            st.balloons()
+                            st.markdown('<h4 style="text-align:center; color:green;">✅ Statement Parsed Successfully!</h4>', unsafe_allow_html=True)
                             
-                            # Display results
-                            st.markdown("### 📋 Extracted Information")
+                            # Prepare table data
+                            table_data = {
+                                "Field": ["Bank", "Card Variant", "Last 4 Digits", "Due Date", "Total Due", "Billing Cycle"],
+                                "Value": [
+                                    data.get("bank_name", "N/A"),
+                                    data.get("card_variant", "N/A"),
+                                    data.get("last_4_digits", "N/A"),
+                                    data.get("due_date", "N/A"),
+                                    f"₹{data.get('total_amount_due', 0):,.2f}",
+                                    data.get("billing_cycle", "N/A")
+                                ]
+                            }
                             
-                            col_a, col_b, col_c = st.columns(3)
+                            df = pd.DataFrame(table_data)
                             
-                            with col_a:
-                                st.metric("🏦 Bank", data.get("bank_name", "N/A"))
-                                st.metric("💳 Card Variant", data.get("card_variant", "N/A"))
-                            
-                            with col_b:
-                                st.metric("🔢 Last 4 Digits", data.get("last_4_digits", "N/A"))
-                                st.metric("📅 Due Date", data.get("due_date", "N/A"))
-                            
-                            with col_c:
-                                amount = data.get("total_amount_due", 0)
-                                st.metric("💰 Total Due", f"₹{amount:,.2f}")
-                                st.metric("📆 Billing Cycle", data.get("billing_cycle", "N/A"))
+                            # Display heading and table
+                            st.markdown('<h3 style="text-align:left; color:#1f77b4;">📋 Extracted Information</h3>', unsafe_allow_html=True)
+                            st.table(df)
                             
                             # Download button
                             if st.button("📥 Download as CSV"):
@@ -170,60 +198,70 @@ def upload_page():
         """)
 
 def dashboard_page():
-    st.header("📊 Statement Dashboard")
-    
+    st.markdown('<h2 style="text-align:center; color:#000000;">📊 Statement Dashboard</h2>', unsafe_allow_html=True)
+    st.markdown("---")
+
     try:
-        # Fetch history
         response = requests.get(f"{API_URL}/history?limit=100")
-        
+
         if response.status_code == 200:
             result = response.json()
             statements = result.get("data", [])
-            
+
             if not statements:
                 st.info("No statements uploaded yet. Go to the Upload page to get started!")
                 return
-            
-            # Convert to DataFrame
+
             df = pd.DataFrame(statements)
-            
-            # Summary metrics
+
+            # === Summary Metrics as Beautiful Cards ===
+            st.markdown("""
+            <style>
+                .metric-card {
+                    background: linear-gradient(135deg, #6dd5ed, #2193b0);
+                    color: white;
+                    padding: 1.5rem;
+                    border-radius: 1rem;
+                    text-align: center;
+                    font-weight: 600;
+                    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                }
+                .metric-value {
+                    font-size: 2rem;
+                    margin-top: 0.5rem;
+                }
+            </style>
+            """, unsafe_allow_html=True)
+
             col1, col2, col3, col4 = st.columns(4)
-            
+            total_due = df['total_amount_due'].sum()
+            avg_due = df['total_amount_due'].mean()
+            unique_banks = df['bank_name'].nunique()
+
             with col1:
-                st.metric("📄 Total Statements", len(df))
-            
+                st.markdown(f"<div class='metric-card'>📄 Total Statements<div class='metric-value'>{len(df)}</div></div>", unsafe_allow_html=True)
             with col2:
-                total_due = df['total_amount_due'].sum()
-                st.metric("💰 Total Due", f"₹{total_due:,.2f}")
-            
+                st.markdown(f"<div class='metric-card'>💰 Total Due<div class='metric-value'>₹{total_due:,.2f}</div></div>", unsafe_allow_html=True)
             with col3:
-                unique_banks = df['bank_name'].nunique()
-                st.metric("🏦 Banks", unique_banks)
-            
+                st.markdown(f"<div class='metric-card'>🏦 Banks<div class='metric-value'>{unique_banks}</div></div>", unsafe_allow_html=True)
             with col4:
-                avg_due = df['total_amount_due'].mean()
-                st.metric("📊 Avg Due", f"₹{avg_due:,.2f}")
-            
+                st.markdown(f"<div class='metric-card'>📊 Avg Due<div class='metric-value'>₹{avg_due:,.2f}</div></div>", unsafe_allow_html=True)
+
             st.markdown("---")
-            
-            # Data table
-            st.subheader("📑 Recent Statements")
-            
-            # Format DataFrame for display
+
+
+            # === Data Table ===
+            st.subheader("📋 Recent Statements")
             display_df = df[[
-                'id', 'bank_name', 'card_variant', 'last_4_digits',
+                'bank_name', 'card_variant', 'last_4_digits',
                 'due_date', 'total_amount_due', 'upload_timestamp'
             ]].copy()
-            
-            display_df.columns = [
-                'ID', 'Bank', 'Card Type', 'Last 4',
-                'Due Date', 'Amount Due (₹)', 'Uploaded'
-            ]
-            
+            display_df.columns = ['Bank', 'Card Type', 'Last 4', 'Due Date', 'Amount Due (₹)', 'Uploaded']
+
             st.dataframe(display_df, use_container_width=True, hide_index=True)
-            
-            # Download all button
+
+            # === Download CSV ===
+            st.markdown("---")
             if st.button("📥 Export All to CSV"):
                 csv_response = requests.get(f"{API_URL}/export/all")
                 st.download_button(
@@ -232,51 +270,50 @@ def dashboard_page():
                     file_name="all_statements.csv",
                     mime="text/csv"
                 )
-        
         else:
             st.error("Failed to fetch data from API")
-    
     except requests.exceptions.ConnectionError:
-        st.error("❌ Cannot connect to API server. Please ensure the backend is running.")
+        st.error("❌ Cannot connect to API server.")
     except Exception as e:
         st.error(f"Error: {str(e)}")
 
+
 def analytics_page():
-    st.header("📈 Analytics & Insights")
-    
+    st.markdown('<h2 style="text-align:center; color:#000000;">📈 Analytics & Insights</h2>', unsafe_allow_html=True)
+    st.markdown("---")
+
     try:
-        # Fetch stats
         response = requests.get(f"{API_URL}/stats")
         history_response = requests.get(f"{API_URL}/history?limit=100")
-        
+
         if response.status_code == 200 and history_response.status_code == 200:
             stats = response.json().get("data", {})
             statements = history_response.json().get("data", [])
-            
+
             if not statements:
                 st.info("No data available for analytics yet.")
                 return
-            
+
             df = pd.DataFrame(statements)
-            
-            # Bank-wise breakdown
-            st.subheader("🏦 Bank-wise Breakdown")
-            
+
+            # --- 1. Bank-wise Analysis ---
+            st.subheader("🏦 Bank-wise Distribution")
+
             col1, col2 = st.columns(2)
-            
+
             with col1:
-                # Pie chart
                 bank_counts = df['bank_name'].value_counts()
                 fig_pie = px.pie(
                     values=bank_counts.values,
                     names=bank_counts.index,
                     title="Distribution by Bank",
-                    color_discrete_sequence=px.colors.qualitative.Set3
+                    hole=0.4,
+                    color_discrete_sequence=px.colors.qualitative.Pastel
                 )
+                fig_pie.update_traces(textinfo='percent+label')
                 st.plotly_chart(fig_pie, use_container_width=True)
-            
+
             with col2:
-                # Bar chart
                 bank_due = df.groupby('bank_name')['total_amount_due'].sum().sort_values(ascending=False)
                 fig_bar = px.bar(
                     x=bank_due.index,
@@ -284,105 +321,51 @@ def analytics_page():
                     title="Total Amount Due by Bank",
                     labels={'x': 'Bank', 'y': 'Total Due (₹)'},
                     color=bank_due.values,
-                    color_continuous_scale='Viridis'
+                    color_continuous_scale='Blues'
                 )
+                fig_bar.update_layout(template="plotly_white")
                 st.plotly_chart(fig_bar, use_container_width=True)
-            
-            # Timeline
-            st.subheader("📅 Upload Timeline")
-            
+
+            # --- 2. Upload Timeline ---
+            st.subheader("📆 Upload Timeline")
             df['upload_date'] = pd.to_datetime(df['upload_timestamp']).dt.date
             timeline = df.groupby('upload_date').size().reset_index(name='count')
-            
-            fig_timeline = px.line(
-                timeline,
-                x='upload_date',
-                y='count',
+
+            fig_line = go.Figure()
+            fig_line.add_trace(go.Scatter(
+                x=timeline['upload_date'],
+                y=timeline['count'],
+                mode='lines+markers',
+                line=dict(color='#1f77b4', width=3),
+                marker=dict(size=8),
+                name="Uploads"
+            ))
+            fig_line.update_layout(
                 title="Statements Uploaded Over Time",
-                markers=True
+                xaxis_title="Date",
+                yaxis_title="Number of Uploads",
+                template="plotly_white"
             )
-            st.plotly_chart(fig_timeline, use_container_width=True)
-            
-            # Top cards by amount
-            st.subheader("💳 Top Cards by Amount Due")
+            st.plotly_chart(fig_line, use_container_width=True)
+
+            # --- 3. Top Cards ---
+            st.subheader("💳 Top 5 Cards by Amount Due")
             top_cards = df.nlargest(5, 'total_amount_due')[[
                 'bank_name', 'card_variant', 'last_4_digits', 'total_amount_due'
             ]]
-            st.table(top_cards)
-        
+            top_cards.columns = ['Bank', 'Card Type', 'Last 4 Digits', 'Total Amount Due (₹)']
+
+            with st.expander("View Top Cards Table"):
+                st.table(top_cards.style.format({'Total Amount Due (₹)': '₹{:,.2f}'.format}))
+
         else:
             st.error("Failed to fetch analytics data")
-    
     except requests.exceptions.ConnectionError:
         st.error("❌ Cannot connect to API server.")
     except Exception as e:
         st.error(f"Error: {str(e)}")
 
-def about_page():
-    st.header("ℹ️ About This Project")
-    
-    st.markdown("""
-    ### Credit Card Statement Parser MVP
-    
-    **Version:** 1.0.0  
-    **Tech Stack:**
-    - **Backend:** FastAPI (Python 3.10+)
-    - **Frontend:** Streamlit
-    - **PDF Parsing:** pdfplumber & PyMuPDF
-    - **Database:** SQLite
-    
-    ---
-    
-    #### 🎯 Features
-    - ✅ Upload PDF credit card statements
-    - ✅ Automatic bank detection (HDFC, ICICI, SBI, Axis, AMEX)
-    - ✅ Extract key information using regex patterns
-    - ✅ Store parsed data in SQLite database
-    - ✅ View dashboard with all statements
-    - ✅ Analytics and insights
-    - ✅ Export to CSV
-    - ✅ RESTful API for programmatic access
-    
-    ---
-    
-    #### 🚀 Quick Start
-    
-    **1. Start Backend:**
-```bash
-    cd backend
-    uvicorn main:app --reload
-```
-    
-    **2. Start Frontend:**
-```bash
-    cd frontend
-    streamlit run streamlit_app.py
-```
-    
-    ---
-    
-    #### 📚 API Endpoints
-    - `POST /api/upload` - Upload and parse statement
-    - `GET /api/history` - Get all statements
-    - `GET /api/statement/{id}` - Get specific statement
-    - `GET /api/export/{id}` - Export statement as CSV
-    - `GET /api/stats` - Get analytics
-    
-    ---
-    
-    #### 🔒 Privacy & Security
-    - All data stored locally
-    - No cloud uploads
-    - SQLite database for quick access
-    - Files deleted after processing
-    
-    ---
-    
-    #### 👨‍💻 Developer Info
-    Built as a production-ready MVP for credit card statement parsing and analysis.
-    """)
-    
-    st.success("✨ Ready for internship demonstration!")
+
 
 if __name__ == "__main__":
     main()
