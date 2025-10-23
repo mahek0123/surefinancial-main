@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Node / Frontend
+node_modules/
+build/
+dist/
+
+# Data / Generated Files
+synthetic_data/pdfs/*.pdf
+reports/
+parser_results.db
+*.sqlite3
+
+# Mac & OS files
+.DS_Store
+
+backend/__pycache__
+backend/utils/__pycache__
+backend/parsers/__pycache__
+backend/routers/__pycache__
+Frontend/venv/
+backend/venv/
+venv/
